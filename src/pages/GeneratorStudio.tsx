@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -7,14 +7,18 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { toast } from "sonner";
-import { Wand2, Music2, Share2, Download, ShieldCheck, Layout } from 'lucide-react';
+import { Wand2, Music2, Share2, Download, ShieldCheck, Layout, Paintbrush } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAppStore } from '@/store/app-store';
 export function GeneratorStudio() {
+  const navigate = useNavigate();
   const [isGenerating, setIsGenerating] = useState(false);
   const [hasResult, setHasResult] = useState(false);
+  const [lastGenId, setLastGenId] = useState<string | null>(null);
   const [prompt, setPrompt] = useState("");
   const addAsset = useAppStore(s => s.addAsset);
+  const userAssets = useAppStore(s => s.userAssets);
+  const setActiveEditAssetId = useAppStore(s => s.setActiveEditAssetId);
   const handleGenerate = () => {
     if (!prompt.trim()) {
       toast.error("Please enter a creative prompt first.");
@@ -24,7 +28,8 @@ export function GeneratorStudio() {
     setTimeout(() => {
       setIsGenerating(false);
       setHasResult(true);
-      toast.success("Generation complete! Cover saved to library drafts.");
+      const newId = crypto.randomUUID();
+      setLastGenId(newId);
       addAsset({
         title: prompt.split(' ').slice(0, 3).join(' ') || "New Generation",
         creator: "You",
@@ -34,16 +39,24 @@ export function GeneratorStudio() {
         category: "Synth",
         status: "Draft"
       });
+      toast.success("Generation complete! Cover saved to library drafts.");
     }, 2500);
+  };
+  const openWorkbench = () => {
+    // In a real app, we'd use the actual ID from addAsset, but for this demo 
+    // we just grab the most recent one since addAsset prepends to userAssets
+    if (userAssets.length > 0) {
+      setActiveEditAssetId(userAssets[0].id);
+      navigate('/workbench');
+    }
   };
   return (
     <AppLayout>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          {/* Controls Panel */}
           <div className="lg:col-span-4 space-y-8">
             <div className="space-y-2">
-              <h1 className="font-display text-4xl font-bold italic tracking-tight">Studio</h1>
+              <h1 className="font-display text-4xl font-bold italic tracking-tight text-white">Studio</h1>
               <p className="text-muted-foreground italic">Prompt your next musical masterpiece.</p>
             </div>
             <Card className="glass-panel border-white/5 rounded-3xl">
@@ -74,9 +87,9 @@ export function GeneratorStudio() {
                   <label className="text-sm font-semibold text-white">Metadata Tags</label>
                   <div className="flex flex-wrap gap-2">
                     {['Lo-Fi', 'Upbeat', 'Cinematic', 'Ethereal'].map(tag => (
-                      <Badge 
-                        key={tag} 
-                        variant="secondary" 
+                      <Badge
+                        key={tag}
+                        variant="secondary"
                         onClick={() => setPrompt(p => p + ` #${tag}`)}
                         className="bg-white/5 border-white/10 hover:bg-neonPurple/20 cursor-pointer rounded-lg px-3 py-1"
                       >
@@ -99,7 +112,6 @@ export function GeneratorStudio() {
               </CardContent>
             </Card>
           </div>
-          {/* Result Canvas Area */}
           <div className="lg:col-span-8">
             <div className={cn(
               "relative aspect-square rounded-[2rem] overflow-hidden border-2 border-dashed border-white/10 flex items-center justify-center transition-all duration-700",
@@ -118,8 +130,9 @@ export function GeneratorStudio() {
                     alt="Generated cover"
                   />
                   <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center space-x-4">
-                    <Button variant="secondary" className="rounded-full w-12 h-12 p-0"><Download className="w-5 h-5" /></Button>
-                    <Button variant="secondary" className="rounded-full w-12 h-12 p-0"><Share2 className="w-5 h-5" /></Button>
+                    <Button onClick={openWorkbench} className="bg-neonPurple text-white hover:bg-neonPurple/80 font-bold px-6 py-3 rounded-full flex items-center gap-2">
+                      <Paintbrush className="w-5 h-5" /> Open Workbench
+                    </Button>
                     <Button className="bg-electricCyan text-deepSpace hover:bg-white font-bold px-8 py-3 rounded-full flex items-center gap-2">
                       <ShieldCheck className="w-5 h-5" /> Mint NFT
                     </Button>
@@ -135,7 +148,7 @@ export function GeneratorStudio() {
                         <p className="text-muted-foreground text-sm italic">Model: Suno v3.5 • 15s Concept Visualization</p>
                       </div>
                       <div className="flex flex-col items-end gap-3">
-                        <Badge className="bg-orange-500 text-white rounded-lg">Local Draft</Badge>
+                        <Badge className="bg-orange-500 text-white rounded-lg">Draft Created</Badge>
                         <Button asChild variant="link" className="text-electricCyan p-0 h-auto italic text-xs">
                           <Link to="/library" className="flex items-center gap-1"><Layout className="w-3 h-3" /> View in Library</Link>
                         </Button>

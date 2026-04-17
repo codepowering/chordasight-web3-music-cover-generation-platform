@@ -9,11 +9,13 @@ export interface CoverAsset {
   category: string;
   status?: 'Draft' | 'Minted' | 'On-Chain';
   createdAt?: number;
+  lastModified?: number;
 }
 interface AppState {
   trendingCovers: CoverAsset[];
   marketplaceItems: CoverAsset[];
   userAssets: CoverAsset[];
+  activeEditAssetId: string | null;
   filters: {
     searchTerm: string;
     category: string;
@@ -28,6 +30,8 @@ interface AppState {
   };
   // Actions
   addAsset: (asset: Omit<CoverAsset, 'id' | 'createdAt'>) => void;
+  updateAsset: (id: string, updates: Partial<CoverAsset>) => void;
+  setActiveEditAssetId: (id: string | null) => void;
   setSearchTerm: (term: string) => void;
   setCategory: (category: string) => void;
   setSortBy: (sort: 'newest' | 'price-low' | 'price-high') => void;
@@ -50,6 +54,7 @@ export const useAppStore = create<AppState>((set) => ({
     { id: 'u1', title: 'Initial Beat', creator: 'You', imageUrl: 'https://images.unsplash.com/photo-1614149162883-504ce4d13909?q=80&w=800', price: '0 ETH', isNFT: true, category: 'Lo-Fi', status: 'On-Chain', createdAt: Date.now() - 86400000 },
     { id: 'u2', title: 'Rainy Day Draft', creator: 'You', imageUrl: 'https://images.unsplash.com/photo-1516280440614-37939bbacd81?q=80&w=800', price: '0 ETH', isNFT: false, category: 'Acoustic', status: 'Draft', createdAt: Date.now() - 3600000 },
   ],
+  activeEditAssetId: null,
   filters: {
     searchTerm: '',
     category: 'All',
@@ -68,6 +73,12 @@ export const useAppStore = create<AppState>((set) => ({
       ...state.userAssets
     ]
   })),
+  updateAsset: (id, updates) => set((state) => ({
+    userAssets: state.userAssets.map(asset => 
+      asset.id === id ? { ...asset, ...updates, lastModified: Date.now() } : asset
+    )
+  })),
+  setActiveEditAssetId: (id) => set({ activeEditAssetId: id }),
   setSearchTerm: (term) => set((state) => ({
     filters: { ...state.filters, searchTerm: term }
   })),

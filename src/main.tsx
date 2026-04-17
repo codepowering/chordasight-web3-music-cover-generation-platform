@@ -16,6 +16,7 @@ import { HomePage } from '@/pages/HomePage'
 import { GeneratorStudio } from '@/pages/GeneratorStudio'
 import { MarketplacePage } from '@/pages/MarketplacePage'
 import { LibraryPage } from '@/pages/LibraryPage'
+import { WorkbenchPage } from '@/pages/WorkbenchPage'
 import { TermsPage } from '@/pages/TermsPage'
 const queryClient = new QueryClient();
 const router = createBrowserRouter([
@@ -37,6 +38,11 @@ const router = createBrowserRouter([
   {
     path: "/library",
     element: <LibraryPage />,
+    errorElement: <RouteErrorBoundary />,
+  },
+  {
+    path: "/workbench",
+    element: <WorkbenchPage />,
     errorElement: <RouteErrorBoundary />,
   },
   {
