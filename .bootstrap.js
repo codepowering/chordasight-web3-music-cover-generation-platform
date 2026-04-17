@@ -77,7 +77,11 @@ function updateWranglerJsonc() {
 }
 
 function runSetupCommands() {
-    const commands = [];
+    const commands = [
+    "bun add react-konva@^18.2.10",
+    "bun add react-dropzone@^14.2.3",
+    "bun add use-image@^1.1.1"
+];
     
     if (commands.length === 0) {
         console.log('⊘ No setup commands to run');
