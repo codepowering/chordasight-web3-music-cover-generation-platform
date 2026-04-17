@@ -10,12 +10,16 @@ export interface CoverAsset {
   status?: 'Draft' | 'Minted' | 'On-Chain';
   createdAt?: number;
   lastModified?: number;
+  txHash?: string;
+  mintDate?: number;
+  modelUsed?: string;
 }
 interface AppState {
   trendingCovers: CoverAsset[];
   marketplaceItems: CoverAsset[];
   userAssets: CoverAsset[];
   activeEditAssetId: string | null;
+  isMinting: boolean;
   filters: {
     searchTerm: string;
     category: string;
@@ -31,6 +35,7 @@ interface AppState {
   // Actions
   addAsset: (asset: Omit<CoverAsset, 'id' | 'createdAt'>) => void;
   updateAsset: (id: string, updates: Partial<CoverAsset>) => void;
+  mintAsset: (id: string) => Promise<boolean>;
   setActiveEditAssetId: (id: string | null) => void;
   setSearchTerm: (term: string) => void;
   setCategory: (category: string) => void;
@@ -38,23 +43,26 @@ interface AppState {
   toggleNftOnly: () => void;
   connectWallet: () => void;
 }
-export const useAppStore = create<AppState>((set) => ({
-  trendingCovers: [
-    { id: '1', title: 'Neon Symphony', creator: 'SynthWave', imageUrl: 'https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?q=80&w=800', price: '0.5 ETH', isNFT: true, category: 'Electronic' },
-    { id: '2', title: 'Acoustic Dreams', creator: 'MelodyMaker', imageUrl: 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?q=80&w=800', price: '0.1 ETH', isNFT: false, category: 'Acoustic' },
-    { id: '3', title: 'Cyberpunk Beats', creator: 'DataGhost', imageUrl: 'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=800', price: '0.8 ETH', isNFT: true, category: 'Lo-Fi' },
-  ],
-  marketplaceItems: [
-    { id: '4', title: 'Midnight Jazz', creator: 'BlueNote', imageUrl: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?q=80&w=800', price: '0.3 ETH', isNFT: true, category: 'Jazz' },
-    { id: '5', title: 'Solar Flare', creator: 'StarCoder', imageUrl: 'https://images.unsplash.com/photo-1493225255756-d9584f8606e9?q=80&w=800', price: '0.2 ETH', isNFT: true, category: 'Pop' },
-    { id: '6', title: 'Deep Forest', creator: 'NatureSound', imageUrl: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?q=80&w=800', price: '0.15 ETH', isNFT: false, category: 'Ambient' },
-    { id: '7', title: 'Vaporwave Sunset', creator: 'RetroVibe', imageUrl: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=800', price: '0.4 ETH', isNFT: true, category: 'Synth' },
-  ],
+const INITIAL_TRENDING: CoverAsset[] = [
+  { id: '1', title: 'Neon Symphony', creator: 'SynthWave', imageUrl: 'https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?q=80&w=800', price: '0.5 ETH', isNFT: true, category: 'Electronic' },
+  { id: '2', title: 'Acoustic Dreams', creator: 'MelodyMaker', imageUrl: 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?q=80&w=800', price: '0.1 ETH', isNFT: false, category: 'Acoustic' },
+  { id: '3', title: 'Cyberpunk Beats', creator: 'DataGhost', imageUrl: 'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=800', price: '0.8 ETH', isNFT: true, category: 'Lo-Fi' },
+];
+const INITIAL_MARKET: CoverAsset[] = [
+  { id: '4', title: 'Midnight Jazz', creator: 'BlueNote', imageUrl: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?q=80&w=800', price: '0.3 ETH', isNFT: true, category: 'Jazz' },
+  { id: '5', title: 'Solar Flare', creator: 'StarCoder', imageUrl: 'https://images.unsplash.com/photo-1493225255756-d9584f8606e9?q=80&w=800', price: '0.2 ETH', isNFT: true, category: 'Pop' },
+  { id: '6', title: 'Deep Forest', creator: 'NatureSound', imageUrl: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?q=80&w=800', price: '0.15 ETH', isNFT: false, category: 'Ambient' },
+  { id: '7', title: 'Vaporwave Sunset', creator: 'RetroVibe', imageUrl: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=800', price: '0.4 ETH', isNFT: true, category: 'Synth' },
+];
+export const useAppStore = create<AppState>((set, get) => ({
+  trendingCovers: INITIAL_TRENDING,
+  marketplaceItems: INITIAL_MARKET,
   userAssets: [
-    { id: 'u1', title: 'Initial Beat', creator: 'You', imageUrl: 'https://images.unsplash.com/photo-1614149162883-504ce4d13909?q=80&w=800', price: '0 ETH', isNFT: true, category: 'Lo-Fi', status: 'On-Chain', createdAt: Date.now() - 86400000 },
+    { id: 'u1', title: 'Initial Beat', creator: 'You', imageUrl: 'https://images.unsplash.com/photo-1614149162883-504ce4d13909?q=80&w=800', price: '0 ETH', isNFT: true, category: 'Lo-Fi', status: 'On-Chain', createdAt: Date.now() - 86400000, txHash: '0x3a...e82f', mintDate: Date.now() - 86400000 },
     { id: 'u2', title: 'Rainy Day Draft', creator: 'You', imageUrl: 'https://images.unsplash.com/photo-1516280440614-37939bbacd81?q=80&w=800', price: '0 ETH', isNFT: false, category: 'Acoustic', status: 'Draft', createdAt: Date.now() - 3600000 },
   ],
   activeEditAssetId: null,
+  isMinting: false,
   filters: {
     searchTerm: '',
     category: 'All',
@@ -74,10 +82,28 @@ export const useAppStore = create<AppState>((set) => ({
     ]
   })),
   updateAsset: (id, updates) => set((state) => ({
-    userAssets: state.userAssets.map(asset => 
+    userAssets: state.userAssets.map(asset =>
       asset.id === id ? { ...asset, ...updates, lastModified: Date.now() } : asset
     )
   })),
+  mintAsset: async (id) => {
+    set({ isMinting: true });
+    // Mock blockchain latency
+    await new Promise(resolve => setTimeout(resolve, 3000));
+    set((state) => ({
+      isMinting: false,
+      userAssets: state.userAssets.map(asset =>
+        asset.id === id ? { 
+          ...asset, 
+          status: 'On-Chain', 
+          isNFT: true, 
+          txHash: `0x${Math.random().toString(16).slice(2, 10)}...${Math.random().toString(16).slice(2, 6)}`,
+          mintDate: Date.now()
+        } : asset
+      )
+    }));
+    return true;
+  },
   setActiveEditAssetId: (id) => set({ activeEditAssetId: id }),
   setSearchTerm: (term) => set((state) => ({
     filters: { ...state.filters, searchTerm: term }
