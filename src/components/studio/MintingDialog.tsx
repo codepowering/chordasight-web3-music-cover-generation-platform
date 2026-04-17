@@ -101,7 +101,7 @@ export function MintingDialog({ open, onOpenChange, assetTitle }: MintingDialogP
               {mintingStep <= 4 && (
                 <p className="text-sm font-medium text-electricCyan italic flex items-center justify-center gap-2">
                   {mintingStep < 4 && <Loader2 className="w-4 h-4 animate-spin" />}
-                  {steps[Math.min(mintingStep - 1, 3)].desc}
+                  {steps[Math.max(0, Math.min(mintingStep - 1, 3))].desc}
                 </p>
               )}
             </motion.div>
