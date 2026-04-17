@@ -80,7 +80,8 @@ function runSetupCommands() {
     const commands = [
     "bun add react-konva@^18.2.10",
     "bun add react-dropzone@^14.2.3",
-    "bun add use-image@^1.1.1"
+    "bun add use-image@^1.1.1",
+    "bun add konva"
 ];
     
     if (commands.length === 0) {
