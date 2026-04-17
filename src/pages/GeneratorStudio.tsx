@@ -21,7 +21,6 @@ export function GeneratorStudio() {
   const [isMintDialogOpen, setIsMintDialogOpen] = useState(false);
   const [currentAssetId, setCurrentAssetId] = useState<string | null>(null);
   const addAsset = useAppStore(s => s.addAsset);
-  const userAssets = useAppStore(s => s.userAssets);
   const setActiveEditAssetId = useAppStore(s => s.setActiveEditAssetId);
   const mintAsset = useAppStore(s => s.mintAsset);
   const handleGenerate = async () => {
@@ -31,8 +30,7 @@ export function GeneratorStudio() {
     }
     setIsGenerating(true);
     try {
-      // Orchestrate AI for metadata
-      const systemPrompt = `You are a music metadata expert. Based on the prompt: "${prompt}", generate a JSON object describing a 15-second music concept with fields: title, bpm (60-180), key (e.g. C Minor), mood, genre. Response ONLY in JSON.`;
+      const systemPrompt = `You are a music metadata expert for MusicSoon. Based on the prompt: "${prompt}", generate a JSON object describing a 15-second music concept with fields: title, bpm (60-180), key (e.g. C Minor), mood, genre. Response ONLY in JSON.`;
       const response = await chatService.sendMessage(systemPrompt);
       let metadata = { title: "New Wave Concept", bpm: 120, key: "C Major", mood: "Vibrant", genre: "Synth" };
       if (response.success && response.data?.messages) {
@@ -40,7 +38,7 @@ export function GeneratorStudio() {
         try {
           const parsed = JSON.parse(lastMessage.content);
           metadata = { ...metadata, ...parsed };
-        } catch (e) { /* fallback to default */ }
+        } catch (e) { /* fallback */ }
       }
       setAiMetadata(metadata);
       const id = addAsset({
@@ -54,13 +52,13 @@ export function GeneratorStudio() {
         bpm: metadata.bpm,
         key: metadata.key,
         mood: metadata.mood,
-        modelUsed: "Suno v3.5 (AI Optimized)"
+        modelUsed: "MusicSoon Cloud Orchestrator"
       });
       setCurrentAssetId(id);
       setHasResult(true);
       toast.success("AI Orchestration complete! Identity visual created.");
     } catch (error) {
-      toast.error("Failed to connect to AI Agent. Using local mock.");
+      toast.error("Failed to connect to AI Agent.");
       setHasResult(true);
     } finally {
       setIsGenerating(false);
@@ -83,13 +81,13 @@ export function GeneratorStudio() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div className="lg:col-span-4 space-y-8">
             <div className="space-y-2">
-              <h1 className="font-display text-4xl font-bold italic tracking-tight text-white">Studio</h1>
+              <h1 className="font-display text-4xl font-bold italic tracking-tight text-white">MusicSoon Studio</h1>
               <p className="text-muted-foreground italic">Prompt your next musical masterpiece.</p>
             </div>
             <Card className="glass-panel border-white/5 rounded-3xl">
               <CardContent className="pt-6 space-y-6">
                 <div className="space-y-4">
-                  <label className="text-sm font-semibold text-white">AI Model</label>
+                  <label className="text-sm font-semibold text-white">AI Engine</label>
                   <Select defaultValue="suno">
                     <SelectTrigger className="bg-white/5 border-white/10 rounded-xl h-12">
                       <SelectValue placeholder="Select Model" />
@@ -102,7 +100,7 @@ export function GeneratorStudio() {
                   </Select>
                 </div>
                 <div className="space-y-4">
-                  <label className="text-sm font-semibold text-white">Your Prompt</label>
+                  <label className="text-sm font-semibold text-white">Creative Prompt</label>
                   <Textarea
                     value={prompt}
                     onChange={(e) => setPrompt(e.target.value)}
@@ -160,7 +158,7 @@ export function GeneratorStudio() {
                         <p className="text-muted-foreground text-sm italic">Mood: {aiMetadata?.mood} • Genre: {aiMetadata?.genre}</p>
                       </div>
                       <div className="flex flex-col items-end gap-3">
-                        <Badge className="bg-orange-500 text-white rounded-lg">Draft ID Created</Badge>
+                        <Badge className="bg-orange-500 text-white rounded-lg">MusicSoon Draft</Badge>
                         <Button asChild variant="link" className="text-electricCyan p-0 h-auto italic text-xs">
                           <Link to="/library" className="flex items-center gap-1"><Layout className="w-3 h-3" /> Go to Library</Link>
                         </Button>
@@ -175,7 +173,7 @@ export function GeneratorStudio() {
                   </div>
                   <div className="space-y-2">
                     <h2 className="text-3xl font-display font-bold italic text-white/40">Visualizer Ready</h2>
-                    <p className="text-muted-foreground italic text-sm">Enter a prompt on the left to start generating your unique music identity.</p>
+                    <p className="text-muted-foreground italic text-sm">Enter a prompt on the left to start generating your unique MusicSoon identity.</p>
                   </div>
                 </div>
               )}
@@ -183,10 +181,10 @@ export function GeneratorStudio() {
           </div>
         </div>
       </div>
-      <MintingDialog 
-        open={isMintDialogOpen} 
-        onOpenChange={setIsMintDialogOpen} 
-        assetTitle={aiMetadata?.title || "New Concept"} 
+      <MintingDialog
+        open={isMintDialogOpen}
+        onOpenChange={setIsMintDialogOpen}
+        assetTitle={aiMetadata?.title || "New Concept"}
       />
     </AppLayout>
   );

@@ -1,18 +1,18 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  Dialog, 
-  DialogContent, 
-  DialogHeader, 
-  DialogTitle, 
-  DialogDescription 
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription
 } from "@/components/ui/dialog";
-import { 
-  Box, 
-  CloudUpload, 
-  ShieldCheck, 
-  Globe, 
-  CheckCircle2, 
+import {
+  Box,
+  CloudUpload,
+  ShieldCheck,
+  Globe,
+  CheckCircle2,
   ArrowRight,
   Loader2
 } from "lucide-react";
@@ -32,7 +32,7 @@ export function MintingDialog({ open, onOpenChange, assetTitle }: MintingDialogP
     { id: 1, label: "Asset Prep", icon: Box, desc: "Packaging visual metadata..." },
     { id: 2, label: "IPFS Upload", icon: CloudUpload, desc: "Storing cover on decentralized edge..." },
     { id: 3, label: "Signature", icon: ShieldCheck, desc: "Awaiting wallet authorization..." },
-    { id: 4, label: "Confirmed", icon: Globe, desc: "Minting on ChordaSight chain..." }
+    { id: 4, label: "Confirmed", icon: Globe, desc: "Minting on MusicSoon chain..." }
   ];
   const handleClose = () => {
     resetMinting();
@@ -54,7 +54,7 @@ export function MintingDialog({ open, onOpenChange, assetTitle }: MintingDialogP
           {/* Progress Visual */}
           <div className="relative flex justify-between px-4">
             <div className="absolute top-6 left-12 right-12 h-[2px] bg-white/5 z-0" />
-            <motion.div 
+            <motion.div
               className="absolute top-6 left-12 h-[2px] bg-electricCyan z-0 origin-left"
               initial={{ scaleX: 0 }}
               animate={{ scaleX: (Math.max(0, mintingStep - 1)) / 3 }}
@@ -91,7 +91,7 @@ export function MintingDialog({ open, onOpenChange, assetTitle }: MintingDialogP
             })}
           </div>
           <AnimatePresence mode="wait">
-            <motion.div 
+            <motion.div
               key={mintingStep}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -108,7 +108,7 @@ export function MintingDialog({ open, onOpenChange, assetTitle }: MintingDialogP
           </AnimatePresence>
         </div>
         {mintingStep === 4 && (
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             className="flex flex-col gap-3"

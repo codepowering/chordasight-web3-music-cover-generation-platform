@@ -27,7 +27,7 @@ export function AppLayout({ children, className }: AppLayoutProps) {
             <div className="p-2 rounded-xl bg-gradient-to-br from-neonPurple to-electricCyan group-hover:scale-110 transition-transform">
               <Music className="w-5 h-5 text-deepSpace" />
             </div>
-            <span className="font-display text-2xl font-bold tracking-tight text-white italic">ChordaSight</span>
+            <span className="font-display text-2xl font-bold tracking-tight text-white italic">MusicSoon</span>
           </Link>
           <nav className="hidden md:flex items-center gap-8">
             {navItems.map((item) => (
@@ -58,9 +58,9 @@ export function AppLayout({ children, className }: AppLayoutProps) {
               </div>
             ) : (
               <>
-                <Button 
+                <Button
                   onClick={connectWallet}
-                  variant="outline" 
+                  variant="outline"
                   className="hidden sm:flex border-neonPurple/50 hover:bg-neonPurple/10 hover:text-white rounded-xl"
                 >
                   <Wallet className="w-4 h-4 mr-2" />
@@ -81,10 +81,10 @@ export function AppLayout({ children, className }: AppLayoutProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12">
             <div>
-              <h3 className="font-display text-xl font-bold mb-4 italic text-white">ChordaSight</h3>
+              <h3 className="font-display text-xl font-bold mb-4 italic text-white">MusicSoon</h3>
               <p className="text-muted-foreground text-sm leading-relaxed italic">
-                The bridge between AI music creation and decentralized ownership.
-                Visualizing the future of audio through artistic covers.
+                The fastest way to visualize and own AI-generated music identities.
+                Bridging the future of audio through artistic covers.
               </p>
             </div>
             <div>
@@ -107,7 +107,7 @@ export function AppLayout({ children, className }: AppLayoutProps) {
             </div>
           </div>
           <div className="pt-8 border-t border-white/5 text-center text-xs text-muted-foreground italic">
-            © {new Date().getFullYear()} ChordaSight. Powered by Cloudflare Agents & MCP.
+            © {new Date().getFullYear()} MusicSoon. Powered by Cloudflare Agents & MCP.
           </div>
         </div>
       </footer>

@@ -5,20 +5,20 @@ import { useAppStore } from '@/store/app-store';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Search, Filter, ShoppingCart, Shield, LayoutGrid, Check, Loader2, AlertCircle } from 'lucide-react';
+import { Search, Filter, ShoppingCart, Shield, LayoutGrid, Loader2, AlertCircle } from 'lucide-react';
 import { EmptyState } from '@/components/ui/empty-state';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 export function MarketplacePage() {
   const marketplaceItems = useAppStore(s => s.marketplaceItems);
   const filters = useAppStore(s => s.filters);
+  const searchTerm = filters.searchTerm;
+  const activeCategory = filters.category;
+  const activeSort = filters.sortBy;
   const setSearchTerm = useAppStore(s => s.setSearchTerm);
   const setCategory = useAppStore(s => s.setCategory);
   const setSortBy = useAppStore(s => s.setSortBy);
   const [purchasingId, setPurchasingId] = useState<string | null>(null);
-  const searchTerm = filters.searchTerm;
-  const activeCategory = filters.category;
-  const activeSort = filters.sortBy;
   const categories = ['All', 'Electronic', 'Jazz', 'Pop', 'Ambient', 'Synth', 'Lo-Fi', 'Acoustic'];
   const handlePurchase = async (id: string, title: string) => {
     setPurchasingId(id);
@@ -44,7 +44,7 @@ export function MarketplacePage() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-12">
           <div className="space-y-2">
             <h1 className="font-display text-5xl font-bold italic tracking-tight">Marketplace</h1>
-            <p className="text-muted-foreground italic">Discover and license verified music identities.</p>
+            <p className="text-muted-foreground italic">Discover and license verified MusicSoon identities.</p>
           </div>
           <div className="flex flex-col sm:flex-row gap-4 w-full md:w-auto">
             <div className="relative w-full sm:w-80">
@@ -105,7 +105,7 @@ export function MarketplacePage() {
                     <div className="aspect-square relative overflow-hidden">
                       <img src={item.imageUrl} alt={item.title} className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-110" />
                       <div className="absolute inset-0 bg-gradient-to-t from-deepSpace/90 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-6">
-                         <Button 
+                         <Button
                             onClick={() => handlePurchase(item.id, item.title)}
                             disabled={isPurchasing}
                             className="w-full bg-electricCyan text-deepSpace hover:bg-white font-bold rounded-xl h-11"
@@ -142,10 +142,10 @@ export function MarketplacePage() {
             </AnimatePresence>
           </div>
         ) : (
-          <EmptyState 
+          <EmptyState
             icon={LayoutGrid}
-            title="Ghost town"
-            description="Our curators haven't found any covers matching your filters. Try widening your search."
+            title="Silence in the market"
+            description="Our curators haven't found any MusicSoon covers matching your filters. Try widening your search."
             actionLabel="Clear All Filters"
             onAction={() => { setSearchTerm(''); setCategory('All'); }}
           />
@@ -155,7 +155,7 @@ export function MarketplacePage() {
             <AlertCircle className="w-8 h-8" />
           </div>
           <div className="flex-grow space-y-1">
-            <h4 className="font-display text-xl font-bold italic text-white">AI Licensing Protocol</h4>
+            <h4 className="font-display text-xl font-bold italic text-white">MusicSoon Licensing Protocol</h4>
             <p className="text-muted-foreground text-sm italic">
               All transactions include metadata anchoring to the original AI generation hash. Licensees receive high-res assets and usage rights.
             </p>

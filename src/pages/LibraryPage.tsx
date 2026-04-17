@@ -6,7 +6,7 @@ import { useAppStore } from '@/store/app-store';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Music, Shield, Clock, ExternalLink, Plus, Paintbrush, FileText } from 'lucide-react';
+import { Music, Clock, Plus, Paintbrush, FileText } from 'lucide-react';
 import { EmptyState } from '@/components/ui/empty-state';
 import { MintingDialog } from '@/components/studio/MintingDialog';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
@@ -26,11 +26,9 @@ export function LibraryPage() {
     if (filter === 'modified') return !!asset.lastModified;
     return true;
   });
-  const stats = {
-    total: userAssets.length,
-    minted: userAssets.filter(a => a.status === 'On-Chain' || a.status === 'Minted').length,
-    drafts: userAssets.filter(a => a.status === 'Draft').length
-  };
+  const totalCount = userAssets.length;
+  const mintedCount = userAssets.filter(a => a.status === 'On-Chain' || a.status === 'Minted').length;
+  const draftsCount = userAssets.filter(a => a.status === 'Draft').length;
   const handleEdit = (id: string) => {
     setActiveEditAssetId(id);
     navigate('/workbench');
@@ -45,14 +43,14 @@ export function LibraryPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-8 mb-12">
           <div className="space-y-2">
-            <h1 className="font-display text-5xl font-bold italic tracking-tight text-white">Personal Library</h1>
+            <h1 className="font-display text-5xl font-bold italic tracking-tight text-white">MusicSoon Library</h1>
             <p className="text-muted-foreground italic">Manage your generated sounds and visual identities.</p>
           </div>
           <div className="grid grid-cols-3 gap-4 w-full md:w-auto">
             {[
-              { label: 'Generated', val: stats.total },
-              { label: 'On-Chain', val: stats.minted },
-              { label: 'Drafts', val: stats.drafts },
+              { label: 'Generated', val: totalCount },
+              { label: 'On-Chain', val: mintedCount },
+              { label: 'Drafts', val: draftsCount },
             ].map((stat, i) => (
               <div key={i} className="glass-panel px-4 py-3 rounded-2xl text-center min-w-[100px]">
                 <div className="text-2xl font-bold text-electricCyan font-mono">{stat.val}</div>
@@ -116,15 +114,15 @@ export function LibraryPage() {
                         <Paintbrush className="w-3 h-3 mr-1" /> Edit
                       </Button>
                       {asset.status === 'Draft' ? (
-                        <Button 
+                        <Button
                           onClick={() => handleMint(asset)}
                           className="flex-1 bg-neonPurple rounded-xl text-xs h-9 font-bold shadow-glow"
                         >
                           Mint
                         </Button>
                       ) : (
-                        <Button 
-                          variant="secondary" 
+                        <Button
+                          variant="secondary"
                           onClick={() => setCertAsset(asset)}
                           className="flex-1 rounded-xl text-xs h-9"
                         >
@@ -138,19 +136,19 @@ export function LibraryPage() {
             </AnimatePresence>
           </div>
         ) : (
-          <EmptyState 
+          <EmptyState
             icon={Music}
-            title="Silence in the library"
-            description="You haven't archived any music identities in this category yet. Start generating now."
+            title="Silence in your library"
+            description="You haven't archived any MusicSoon identities yet. Start generating now."
             actionLabel="Generate New"
             onAction={() => navigate('/studio')}
           />
         )}
       </div>
-      <MintingDialog 
-        open={isMintDialogOpen} 
-        onOpenChange={setIsMintDialogOpen} 
-        assetTitle={selectedAssetForMint?.title || ""} 
+      <MintingDialog
+        open={isMintDialogOpen}
+        onOpenChange={setIsMintDialogOpen}
+        assetTitle={selectedAssetForMint?.title || ""}
       />
       <Dialog open={!!certAsset} onOpenChange={() => setCertAsset(null)}>
         <DialogContent className="max-w-4xl bg-transparent border-none p-0 shadow-none">

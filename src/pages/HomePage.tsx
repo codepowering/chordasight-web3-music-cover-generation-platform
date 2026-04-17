@@ -1,31 +1,31 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion, Variants } from 'framer-motion';
 import { Sparkles, Zap, Shield, ArrowRight, TrendingUp, Music } from 'lucide-react';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { Button } from '@/components/ui/button';
 import { useAppStore } from '@/store/app-store';
 import { Link } from 'react-router-dom';
+const containerVariants: Variants = {
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.15,
+      delayChildren: 0.2
+    }
+  }
+};
+const itemVariants: Variants = {
+  hidden: { y: 30, opacity: 0, scale: 0.95 },
+  show: {
+    y: 0,
+    opacity: 1,
+    scale: 1,
+    transition: { type: "spring" as const, stiffness: 100 }
+  }
+};
 export function HomePage() {
   const trending = useAppStore(s => s.trendingCovers);
-  const container = {
-    hidden: { opacity: 0 },
-    show: {
-      opacity: 1,
-      transition: { 
-        staggerChildren: 0.15,
-        delayChildren: 0.2
-      }
-    }
-  };
-  const item = {
-    hidden: { y: 30, opacity: 0, scale: 0.95 },
-    show: { 
-      y: 0, 
-      opacity: 1, 
-      scale: 1,
-      transition: { type: "spring", stiffness: 100 }
-    }
-  };
   return (
     <AppLayout>
       {/* Hero Section */}
@@ -40,7 +40,7 @@ export function HomePage() {
               <Zap className="w-4 h-4 fill-neonPurple" />
               <span>Next Gen Music Visualization</span>
             </motion.div>
-            <motion.h1 
+            <motion.h1
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.2 }}
@@ -49,16 +49,16 @@ export function HomePage() {
               Identity you can <br />
               <span className="text-gradient-purple italic">See & Own</span>
             </motion.h1>
-            <motion.p 
+            <motion.p
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.4 }}
               className="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto italic leading-relaxed font-display"
             >
-              ChordaSight bridges AI music generation with decentralized authentication.
+              MusicSoon bridges AI music generation with decentralized authentication.
               Prompt, generate, and mint your musical soul.
             </motion.p>
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.6 }}
@@ -96,16 +96,16 @@ export function HomePage() {
             </Button>
           </div>
           <motion.div
-            variants={container}
+            variants={containerVariants}
             initial="hidden"
             whileInView="show"
             viewport={{ once: true, margin: "-100px" }}
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10"
           >
             {trending.map((cover) => (
-              <motion.div 
-                key={cover.id} 
-                variants={item} 
+              <motion.div
+                key={cover.id}
+                variants={itemVariants}
                 whileHover={{ y: -10 }}
                 className="group relative glass-panel rounded-[2.5rem] overflow-hidden transition-all duration-500 hover:shadow-glow"
               >
@@ -156,7 +156,7 @@ export function HomePage() {
                 transition={{ delay: idx * 0.2 }}
                 className="flex flex-col items-center text-center group"
               >
-                <motion.div 
+                <motion.div
                   whileHover={{ scale: 1.1, rotate: 5 }}
                   className="w-28 h-28 sketch-border flex items-center justify-center text-electricCyan transition-all cursor-pointer bg-white/5 mb-8 relative"
                 >
@@ -182,7 +182,7 @@ export function HomePage() {
           <div className="space-y-4 relative z-10">
             <h2 className="text-5xl md:text-7xl font-display font-bold italic text-white tracking-tighter">Ready to claim <br/>your identity?</h2>
             <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto italic font-display">
-              Join the elite creators bridging the gap between <br className="hidden md:block"/>sound and verifiable ownership.
+              Join the elite creators bridging the gap between <br className="hidden md:block"/>sound and MusicSoon ownership.
             </p>
           </div>
           <div className="flex flex-wrap justify-center gap-6 relative z-10">
