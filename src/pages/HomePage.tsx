@@ -1,138 +1,142 @@
-// Home page of the app.
-// Currently a demo placeholder "please wait" screen.
-// Replace this file with your actual app UI. Do not delete it to use some other file as homepage. Simply replace the entire contents of this file.
-
-import { useEffect, useMemo, useState } from 'react'
-import { Sparkles } from 'lucide-react'
-
-import { ThemeToggle } from '@/components/ThemeToggle'
-import { HAS_TEMPLATE_DEMO, TemplateDemo } from '@/components/TemplateDemo'
-import { Button } from '@/components/ui/button'
-import { Toaster, toast } from '@/components/ui/sonner'
-
-function formatDuration(ms: number): string {
-  const total = Math.max(0, Math.floor(ms / 1000))
-  const m = Math.floor(total / 60)
-  const s = total % 60
-  return `${m}:${s.toString().padStart(2, '0')}`
-}
-
+import React from 'react';
+import { motion } from 'framer-motion';
+import { Sparkles, Zap, Shield, ArrowRight, TrendingUp } from 'lucide-react';
+import { AppLayout } from '@/components/layout/AppLayout';
+import { Button } from '@/components/ui/button';
+import { useAppStore } from '@/store/app-store';
+import { Link } from 'react-router-dom';
 export function HomePage() {
-  const [coins, setCoins] = useState(0)
-  const [isRunning, setIsRunning] = useState(false)
-  const [startedAt, setStartedAt] = useState<number | null>(null)
-  const [elapsedMs, setElapsedMs] = useState(0)
-
-  useEffect(() => {
-    if (!isRunning || startedAt === null) return
-
-    const t = setInterval(() => {
-      setElapsedMs(Date.now() - startedAt)
-    }, 250)
-
-    return () => clearInterval(t)
-  }, [isRunning, startedAt])
-
-  const formatted = useMemo(() => formatDuration(elapsedMs), [elapsedMs])
-
-  const onPleaseWait = () => {
-    setCoins((c) => c + 1)
-
-    if (!isRunning) {
-      // Resume from the current elapsed time
-      setStartedAt(Date.now() - elapsedMs)
-      setIsRunning(true)
-      toast.success('Building your app…', {
-        description: "Hang tight — we're setting everything up.",
-      })
-      return
+  const trending = useAppStore(s => s.trendingCovers);
+  const container = {
+    hidden: { opacity: 0 },
+    show: {
+      opacity: 1,
+      transition: { staggerChildren: 0.1 }
     }
-
-    setIsRunning(false)
-    toast.info('Still working…', {
-      description: 'You can come back in a moment.',
-    })
-  }
-
-  const onReset = () => {
-    setCoins(0)
-    setIsRunning(false)
-    setStartedAt(null)
-    setElapsedMs(0)
-    toast('Reset complete')
-  }
-
-  const onAddCoin = () => {
-    setCoins((c) => c + 1)
-    toast('Coin added')
-  }
-
+  };
+  const item = {
+    hidden: { y: 20, opacity: 0 },
+    show: { y: 0, opacity: 1 }
+  };
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-background text-foreground p-4 overflow-hidden relative">
-      <ThemeToggle />
-      <div className="absolute inset-0 bg-gradient-rainbow opacity-10 dark:opacity-20 pointer-events-none" />
-
-      <div className="text-center space-y-8 relative z-10 animate-fade-in w-full">
-        <div className="flex justify-center">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-primary flex items-center justify-center shadow-primary floating">
-            <Sparkles className="w-8 h-8 text-white rotating" />
+    <AppLayout>
+      {/* Hero Section */}
+      <section className="relative pt-20 pb-32 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="text-center space-y-8 max-w-4xl mx-auto">
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-neonPurple/10 border border-neonPurple/30 text-neonPurple text-sm font-medium"
+            >
+              <Zap className="w-4 h-4" />
+              <span>Next Gen Music Visualization</span>
+            </motion.div>
+            <h1 className="text-display text-5xl md:text-8xl font-bold leading-tight">
+              Music you can <br />
+              <span className="text-gradient-purple italic">See & Own</span>
+            </h1>
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+              ChordaSight bridges AI music generation with decentralized authentication. 
+              Prompt, generate, and mint your musical identity.
+            </p>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+              <Button asChild size="lg" className="bg-neonPurple hover:bg-neonPurple/80 h-14 px-8 text-lg rounded-2xl shadow-glow">
+                <Link to="/studio">Start Creating <ArrowRight className="ml-2 w-5 h-5" /></Link>
+              </Button>
+              <Button asChild variant="outline" size="lg" className="h-14 px-8 text-lg rounded-2xl glass-panel">
+                <Link to="/marketplace">Explore Market</Link>
+              </Button>
+            </div>
           </div>
         </div>
-
-        <div className="space-y-3">
-          <h1 className="text-5xl md:text-7xl font-display font-bold text-balance leading-tight">
-            Creating your <span className="text-gradient">app</span>
-          </h1>
-          <p className="text-lg md:text-xl text-muted-foreground max-w-xl mx-auto text-pretty">
-            Your application would be ready soon.
-          </p>
-        </div>
-
-        {HAS_TEMPLATE_DEMO ? (
-          <div className="max-w-5xl mx-auto text-left">
-            <TemplateDemo />
+        {/* Floating Illustrative Shapes */}
+        <div className="absolute top-1/4 -left-20 w-64 h-64 bg-neonPurple/20 rounded-full blur-[100px] animate-float" />
+        <div className="absolute bottom-1/4 -right-20 w-96 h-96 bg-electricCyan/20 rounded-full blur-[100px] animate-float" style={{ animationDelay: '-3s' }} />
+      </section>
+      {/* Trending Section */}
+      <section className="py-24 bg-white/[0.02]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between mb-12">
+            <div className="flex items-center gap-3">
+              <div className="p-3 rounded-2xl bg-neonPurple/10 text-neonPurple">
+                <TrendingUp className="w-6 h-6" />
+              </div>
+              <h2 className="font-display text-3xl font-bold italic">Trending Covers</h2>
+            </div>
+            <Button variant="ghost" className="text-electricCyan hover:bg-electricCyan/10">View All</Button>
           </div>
-        ) : (
-          <>
-            <div className="flex justify-center gap-4">
-              <Button
-                size="lg"
-                onClick={onPleaseWait}
-                className="btn-gradient px-8 py-4 text-lg font-semibold hover:-translate-y-0.5 transition-all duration-200"
-                aria-live="polite"
-              >
-                Please Wait
-              </Button>
-            </div>
-
-            <div className="flex items-center justify-center gap-6 text-sm text-muted-foreground">
-              <div>
-                Time elapsed:{' '}
-                <span className="font-medium tabular-nums text-foreground">{formatted}</span>
+          <motion.div 
+            variants={container}
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true }}
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+          >
+            {trending.map((cover) => (
+              <motion.div key={cover.id} variants={item} className="group relative glass-panel rounded-3xl overflow-hidden hover:scale-[1.02] transition-all">
+                <div className="aspect-square relative overflow-hidden">
+                  <img src={cover.imageUrl} alt={cover.title} className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-110" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-deepSpace to-transparent opacity-60" />
+                  {cover.isNFT && (
+                    <div className="absolute top-4 right-4 px-3 py-1 rounded-full bg-electricCyan/90 text-deepSpace text-xs font-bold shadow-lg">
+                      NFT AUTHENTICATED
+                    </div>
+                  )}
+                </div>
+                <div className="p-6">
+                  <div className="flex justify-between items-start mb-2">
+                    <h3 className="font-display text-xl font-bold">{cover.title}</h3>
+                    <span className="text-electricCyan font-mono text-sm">{cover.price}</span>
+                  </div>
+                  <p className="text-muted-foreground text-sm italic">by {cover.creator}</p>
+                </div>
+              </motion.div>
+            ))}
+          </motion.div>
+        </div>
+      </section>
+      {/* How it Works - Illustrative Style */}
+      <section className="py-32 relative">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-20">
+            <h2 className="font-display text-4xl font-bold italic mb-4">The Creative Cycle</h2>
+            <div className="w-24 h-1 bg-gradient-to-r from-neonPurple to-electricCyan mx-auto rounded-full" />
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-16">
+            {[
+              { icon: Sparkles, title: "Prompt AI", desc: "Craft your musical vision. Our AI models Suno and Udio generate high-fidelity concepts." },
+              { icon: Zap, title: "Visualize", desc: "Get custom-tailored cover art that captures the soul of your generation instantly." },
+              { icon: Shield, title: "Mint", desc: "Own your IP. Authenticate your cover on-chain and gain a verifiable certificate." }
+            ].map((step, idx) => (
+              <div key={idx} className="flex flex-col items-center text-center space-y-6">
+                <div className="w-20 h-20 sketch-border flex items-center justify-center text-electricCyan hover:rotate-12 transition-transform cursor-pointer">
+                  <step.icon className="w-10 h-10" />
+                </div>
+                <h3 className="font-display text-2xl font-bold italic">{step.title}</h3>
+                <p className="text-muted-foreground leading-relaxed italic">{step.desc}</p>
               </div>
-              <div>
-                Coins:{' '}
-                <span className="font-medium tabular-nums text-foreground">{coins}</span>
-              </div>
-            </div>
-
-            <div className="flex justify-center gap-2">
-              <Button variant="outline" size="sm" onClick={onReset}>
-                Reset
-              </Button>
-              <Button variant="outline" size="sm" onClick={onAddCoin}>
-                Add Coin
-              </Button>
-            </div>
-          </>
-        )}
-      </div>
-
-      <footer className="absolute bottom-8 text-center text-muted-foreground/80">
-        <p>Powered by Cloudflare</p>
-      </footer>
-
-      <Toaster richColors closeButton />
-    </div>
-  )
+            ))}
+          </div>
+        </div>
+      </section>
+      {/* AI Usage Alert */}
+      <section className="max-w-4xl mx-auto px-4 mb-24">
+        <div className="p-8 rounded-3xl bg-neonPurple/5 border border-neonPurple/20 flex items-start gap-4">
+          <div className="p-3 rounded-2xl bg-neonPurple/10 text-neonPurple shrink-0">
+            <AlertCircle className="w-6 h-6" />
+          </div>
+          <div className="space-y-2">
+            <h4 className="font-bold text-lg">AI Resource Notice</h4>
+            <p className="text-sm text-muted-foreground leading-relaxed italic">
+              Please be aware: There is a global request limit for our AI generation servers. 
+              To ensure all creators have access, we limit concurrent requests. 
+              If the generator is busy, please wait a moment before trying again.
+            </p>
+          </div>
+        </div>
+      </section>
+    </AppLayout>
+  );
 }
+import { AlertCircle } from 'lucide-react';
