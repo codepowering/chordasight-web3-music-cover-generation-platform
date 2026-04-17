@@ -1,6 +1,6 @@
 # Cloudflare AI Chat
 
-[cloudflarebutton]
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/codepowering/chordasight-web3-music-cover-generation-platform)
 
 A full-stack, real-time AI chat application built on Cloudflare Workers. Features multi-session conversations, streaming responses, tool calling (weather, web search, MCP tools), and a modern React frontend with dark mode support.
 
@@ -93,7 +93,7 @@ All routes are documented in `worker/userRoutes.ts`.
    - Update `wrangler.jsonc` vars with production values
    - Set up Durable Objects migrations if needed
 
-[cloudflarebutton]
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/codepowering/chordasight-web3-music-cover-generation-platform)
 
 **Pro Tip**: Use Cloudflare Pages for frontend + Workers for API (automatic with `assets` config).
 
