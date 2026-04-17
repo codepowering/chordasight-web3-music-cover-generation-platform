@@ -6,12 +6,20 @@ import { useAppStore } from '@/store/app-store';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Music, Shield, Clock, ExternalLink, Plus, Paintbrush } from 'lucide-react';
+import { Music, Shield, Clock, ExternalLink, Plus, Paintbrush, FileText } from 'lucide-react';
+import { EmptyState } from '@/components/ui/empty-state';
+import { MintingDialog } from '@/components/studio/MintingDialog';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { VisualCertificate } from '@/components/certificate/VisualCertificate';
 export function LibraryPage() {
   const navigate = useNavigate();
   const userAssets = useAppStore(s => s.userAssets);
   const setActiveEditAssetId = useAppStore(s => s.setActiveEditAssetId);
+  const mintAsset = useAppStore(s => s.mintAsset);
   const [filter, setFilter] = useState('all');
+  const [isMintDialogOpen, setIsMintDialogOpen] = useState(false);
+  const [selectedAssetForMint, setSelectedAssetForMint] = useState<any>(null);
+  const [certAsset, setCertAsset] = useState<any>(null);
   const filteredAssets = userAssets.filter(asset => {
     if (filter === 'minted') return asset.status === 'On-Chain' || asset.status === 'Minted';
     if (filter === 'drafts') return asset.status === 'Draft';
@@ -26,6 +34,11 @@ export function LibraryPage() {
   const handleEdit = (id: string) => {
     setActiveEditAssetId(id);
     navigate('/workbench');
+  };
+  const handleMint = async (asset: any) => {
+    setSelectedAssetForMint(asset);
+    setIsMintDialogOpen(true);
+    await mintAsset(asset.id);
   };
   return (
     <AppLayout>
@@ -95,18 +108,27 @@ export function LibraryPage() {
                       </div>
                     </div>
                     <div className="flex gap-2">
-                      <Button 
-                        variant="outline" 
+                      <Button
+                        variant="outline"
                         onClick={() => handleEdit(asset.id)}
                         className="flex-1 rounded-xl border-white/10 text-xs h-9 hover:bg-neonPurple/10 hover:text-white"
                       >
                         <Paintbrush className="w-3 h-3 mr-1" /> Edit
                       </Button>
                       {asset.status === 'Draft' ? (
-                        <Button className="flex-1 bg-neonPurple rounded-xl text-xs h-9 font-bold shadow-glow">Mint</Button>
+                        <Button 
+                          onClick={() => handleMint(asset)}
+                          className="flex-1 bg-neonPurple rounded-xl text-xs h-9 font-bold shadow-glow"
+                        >
+                          Mint
+                        </Button>
                       ) : (
-                        <Button variant="secondary" className="flex-1 rounded-xl text-xs h-9">
-                          <ExternalLink className="w-3 h-3 mr-1" /> View
+                        <Button 
+                          variant="secondary" 
+                          onClick={() => setCertAsset(asset)}
+                          className="flex-1 rounded-xl text-xs h-9"
+                        >
+                          <FileText className="w-3 h-3 mr-1" /> Cert
                         </Button>
                       )}
                     </div>
@@ -116,19 +138,25 @@ export function LibraryPage() {
             </AnimatePresence>
           </div>
         ) : (
-          <div className="py-20 text-center space-y-6">
-            <div className="w-32 h-32 sketch-border mx-auto flex items-center justify-center text-muted-foreground/20 rotate-6">
-              <Music className="w-16 h-16" />
-            </div>
-            <div className="space-y-2">
-              <h2 className="text-2xl font-display font-bold italic text-white/40">No Assets Found</h2>
-              <p className="text-muted-foreground italic max-w-xs mx-auto">
-                You haven't generated any music covers in this category yet.
-              </p>
-            </div>
-          </div>
+          <EmptyState 
+            icon={Music}
+            title="Silence in the library"
+            description="You haven't archived any music identities in this category yet. Start generating now."
+            actionLabel="Generate New"
+            onAction={() => navigate('/studio')}
+          />
         )}
       </div>
+      <MintingDialog 
+        open={isMintDialogOpen} 
+        onOpenChange={setIsMintDialogOpen} 
+        assetTitle={selectedAssetForMint?.title || ""} 
+      />
+      <Dialog open={!!certAsset} onOpenChange={() => setCertAsset(null)}>
+        <DialogContent className="max-w-4xl bg-transparent border-none p-0 shadow-none">
+          {certAsset && <VisualCertificate asset={certAsset} />}
+        </DialogContent>
+      </Dialog>
     </AppLayout>
   );
 }

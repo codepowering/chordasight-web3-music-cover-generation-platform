@@ -13,6 +13,9 @@ export interface CoverAsset {
   txHash?: string;
   mintDate?: number;
   modelUsed?: string;
+  bpm?: number;
+  key?: string;
+  mood?: string;
 }
 interface AppState {
   trendingCovers: CoverAsset[];
@@ -20,6 +23,7 @@ interface AppState {
   userAssets: CoverAsset[];
   activeEditAssetId: string | null;
   isMinting: boolean;
+  mintingStep: number; // 0: IDLE, 1: UPLOADING, 2: SIGNING, 3: CONFIRMING
   filters: {
     searchTerm: string;
     category: string;
@@ -33,9 +37,10 @@ interface AppState {
     walletAddress: string | null;
   };
   // Actions
-  addAsset: (asset: Omit<CoverAsset, 'id' | 'createdAt'>) => void;
+  addAsset: (asset: Omit<CoverAsset, 'id' | 'createdAt'>) => string;
   updateAsset: (id: string, updates: Partial<CoverAsset>) => void;
   mintAsset: (id: string) => Promise<boolean>;
+  resetMinting: () => void;
   setActiveEditAssetId: (id: string | null) => void;
   setSearchTerm: (term: string) => void;
   setCategory: (category: string) => void;
@@ -63,6 +68,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   ],
   activeEditAssetId: null,
   isMinting: false,
+  mintingStep: 0,
   filters: {
     searchTerm: '',
     category: 'All',
@@ -75,28 +81,39 @@ export const useAppStore = create<AppState>((set, get) => ({
     balance: '0.00 ETH',
     walletAddress: null
   },
-  addAsset: (asset) => set((state) => ({
-    userAssets: [
-      { ...asset, id: crypto.randomUUID(), createdAt: Date.now() },
-      ...state.userAssets
-    ]
-  })),
+  addAsset: (asset) => {
+    const id = crypto.randomUUID();
+    set((state) => ({
+      userAssets: [
+        { ...asset, id, createdAt: Date.now() },
+        ...state.userAssets
+      ]
+    }));
+    return id;
+  },
   updateAsset: (id, updates) => set((state) => ({
     userAssets: state.userAssets.map(asset =>
       asset.id === id ? { ...asset, ...updates, lastModified: Date.now() } : asset
     )
   })),
   mintAsset: async (id) => {
-    set({ isMinting: true });
-    // Mock blockchain latency
-    await new Promise(resolve => setTimeout(resolve, 3000));
+    set({ isMinting: true, mintingStep: 1 });
+    // Step 1: Uploading
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    set({ mintingStep: 2 });
+    // Step 2: Signing
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    set({ mintingStep: 3 });
+    // Step 3: Confirming
+    await new Promise(resolve => setTimeout(resolve, 1500));
     set((state) => ({
       isMinting: false,
+      mintingStep: 4, // Final Success
       userAssets: state.userAssets.map(asset =>
-        asset.id === id ? { 
-          ...asset, 
-          status: 'On-Chain', 
-          isNFT: true, 
+        asset.id === id ? {
+          ...asset,
+          status: 'On-Chain',
+          isNFT: true,
           txHash: `0x${Math.random().toString(16).slice(2, 10)}...${Math.random().toString(16).slice(2, 6)}`,
           mintDate: Date.now()
         } : asset
@@ -104,6 +121,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     }));
     return true;
   },
+  resetMinting: () => set({ isMinting: false, mintingStep: 0 }),
   setActiveEditAssetId: (id) => set({ activeEditAssetId: id }),
   setSearchTerm: (term) => set((state) => ({
     filters: { ...state.filters, searchTerm: term }
